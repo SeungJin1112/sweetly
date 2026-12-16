@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>네트워크 패킷 기반 인터랙티브 오케스트라 — 결과 보고서</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm; @bottom-center { content: counter(page); font: 9pt "Malgun Gothic"; color: #777; } }
+  @page :first { @bottom-center { content: none; } }
+  * { box-sizing: border-box; }
+  body { font-family: "Malgun Gothic", "맑은 고딕", sans-serif; font-size: 10.5pt; line-height: 1.72; color: #1d1a1b; margin: 0; word-break: keep-all; }
+  h1, h2, h3 { font-weight: 700; color: #111; line-height: 1.35; }
+  h2 { font-size: 15pt; margin: 0 0 10pt; padding-bottom: 5pt; border-bottom: 1.5pt solid #8c1c32; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 16pt 0 6pt; break-after: avoid; }
+  p { margin: 0 0 8pt; text-align: justify; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  section { margin-top: 26pt; }
+  section.toc-page { break-before: page; break-after: page; margin-top: 0; }
+  section.flow { margin-top: 22pt; }
+  h3 + p, h3 + ul, h3 + table { break-before: avoid; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f4eff0; padding: 0 3pt; border-radius: 2pt; }
+  pre { font-family: Consolas, monospace; font-size: 8.6pt; line-height: 1.5; background: #f7f3f4; border-left: 2.5pt solid #8c1c32; padding: 7pt 10pt; margin: 0 0 10pt; white-space: pre-wrap; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 12pt; font-size: 9.3pt; break-inside: avoid; }
+  th, td { border: 0.6pt solid #b9adb0; padding: 4pt 6pt; vertical-align: top; text-align: left; }
+  th { background: #f1e6e9; font-weight: 700; }
+  td.num, th.num { text-align: right; }
+  figure { margin: 6pt 0 14pt; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 0.6pt solid #cfc4c7; }
+  figcaption { font-size: 9pt; color: #555; margin-top: 4pt; }
+  .pair { display: flex; gap: 10pt; }
+  .pair figure { flex: 1; margin: 0; }
+  .shots { justify-content: center; margin: 6pt 0 14pt; break-inside: avoid; }
+  .shots figure { flex: none; }
+  .shots img { height: 9.5cm; width: auto; }
+  .note { font-size: 9.3pt; color: #555; }
+  .cover { break-after: page; height: 245mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+  .cover .kind { font-size: 12pt; letter-spacing: 6pt; color: #8c1c32; margin-top: 30mm; }
+  .cover h1 { font-size: 23pt; margin: 14pt 0 8pt; }
+  .cover .sub { font-size: 12.5pt; color: #444; }
+  .cover table { width: 62%; margin: 0 auto 10mm; font-size: 11pt; }
+  .cover td { border: none; border-bottom: 0.6pt solid #b9adb0; padding: 7pt 6pt; }
+  .cover td:first-child { width: 30%; color: #555; }
+  .toc { list-style: none; padding: 0; font-size: 10.5pt; margin-bottom: 6pt; }
+  .toc li { display: flex; border-bottom: 0.5pt dotted #b9adb0; padding: 2.5pt 0; margin: 0; }
+  .toc li span:first-child { flex: 1; }
+  .toc .sub { padding-left: 16pt; font-size: 10pt; color: #444; }
+  .abstract { border: 0.6pt solid #b9adb0; padding: 10pt 14pt; margin-bottom: 14pt; background: #fbf8f9; }
+  .abstract b { display: block; margin-bottom: 4pt; }
+  svg text { font-family: "Malgun Gothic", sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div>
+    <div class="kind">결 과 보 고 서</div>
+    <h1>네트워크 패킷 기반<br>인터랙티브 오케스트라</h1>
+    <div class="sub">PC 의 실시간 트래픽으로 연주하고 그리는 「Sweetly」<br>— 패킷 캡처 엔진 · VCV Rack · TouchDesigner —</div>
+  </div>
+  <table>
+    <tr><td>과 목 명</td><td>사운드아트앤디자인</td></tr>
+    <tr><td>담당 교수</td><td>이진풍 교수님</td></tr>
+    <tr><td>학 과</td><td>디지털미디어학과</td></tr>
+    <tr><td>학 번</td><td>20231673</td></tr>
+    <tr><td>이 름</td><td>박승진</td></tr>
+    <tr><td>제 출 일</td><td>2026년 12월 14일</td></tr>
+  </table>
+</div>
+
+<section class="toc-page">
+  <h2>목차</h2>
+  <ul class="toc">
+    <li><span>요약</span></li>
+    <li><span>1. 서론</span></li>
+    <li class="sub"><span>1.1 배경 및 동기 · 1.2 목표 · 1.3 결과물</span></li>
+    <li><span>2. 관련 기술</span></li>
+    <li><span>3. 시스템 설계</span></li>
+    <li class="sub"><span>3.1 전체 구조 · 3.2 프로토콜과 악기 층의 대응 · 3.3 트래픽 세기 계산</span></li>
+    <li><span>4. 구현</span></li>
+    <li class="sub"><span>4.1 TouchDesigner — 영상 · 4.2 VCV Rack — 모듈러 오케스트라 · 4.3 편곡 · 4.4 데이터 공급</span></li>
+    <li><span>5. 결과 및 평가</span></li>
+    <li><span>6. 결론 및 향후 과제</span></li>
+    <li><span>참고 문헌</span></li>
+    <li><span>부록 A. 실행 방법 · 부록 B. 패킷 캡처 엔진 소스 구성</span></li>
+  </ul>
+
+  <section class="flow">
+    <h2>요약</h2>
+    <div class="abstract">
+      <b>Abstract</b>
+      본 프로젝트는 개인 PC 에서 오가는 모든 네트워크 패킷으로 곡 「Sweetly」(Lord Kael)를 연주하고 앨범 커버의 부겐빌레아 꽃을 그려내는 인터랙티브 작품으로, <strong>VCV Rack 패치와 TouchDesigner 프로젝트</strong>가 작품의 중심이다.
+      원곡 음원은 소리로 쓰지 않았다. 구매한 피아노 악보(MuseScore, 29 마디)를 음표 단위로 옮기고, 드럼 패턴은 원곡을 <b>분석만</b> 하여 받아 적은 뒤, 모든 파트를 VCV Rack 의 모듈로 새로 연주하도록 구성하였다.
+      VCV Rack 은 8 개의 모듈 행(피아노·킥·베이스·리드·스네어·셰이커·벨·패킷 플럭)으로 된 모듈러 오케스트라가 되고, TouchDesigner 는 커버를 3 만여 개의 점으로 재구성한 산점도 위에 패킷 하나하나를 프로토콜 색으로 피워낸다.
+      두 프로그램에 데이터를 공급하는 패킷 캡처 엔진은 C17 로 직접 구현하였으며(Npcap), 16 종의 프로토콜을 7 개 소리 층에 대응시켰다. 많이 오가는 프로토콜일수록 곡에서 중요한 소리를 맡겨, 평소 사용만으로도 곡의 뼈대가 들리고 드문 패킷은 장식음이 된다.
+      트래픽의 세기는 각 층의 연주 밀도(음 수·리듬), VCV 필터의 밝기, 음 하나하나의 세기를 함께 바꾸며, 곡은 ♩=118 의 48 마디(Intro → Theme ×2 → Theme ×2 → Outro)를 끝없이 반복하므로 트래픽이 있는 한 연주가 멈추지 않는다. 출력 앞에는 홀 리버브를 두어 클래식 공연장의 울림을 더하였다.
+    </div>
+  </section>
+</section>
+
+<section style="margin-top:0">
+  <h2>1. 서론</h2>
+  <h3>1.1 배경 및 동기</h3>
+  <p>
+    네트워크 트래픽은 눈에 보이지 않지만 PC 를 사용하는 동안 끊임없이 발생한다. 웹 브라우징은 HTTPS 와 QUIC 를, 이름 조회는 DNS 를, 같은 네트워크의 장치 탐색은 ARP·mDNS·SSDP 를 만든다.
+    이 흐름은 여러 종류의 신호가 서로 다른 세기로 동시에 진행된다는 점에서 오케스트라와 닮아 있다. 오케스트라 역시 여러 악기 파트가 하나의 악보를 따라 각기 다른 세기로 연주한다.
+  </p>
+  <p>
+    본 프로젝트는 이 유사성에 착안하여 <b>프로토콜을 악기 파트로</b>, <b>트래픽의 양을 그 파트의 세기와 풍성함으로</b>, <b>곡의 악보를 모든 파트가 따르는 공통 규칙으로</b> 대응시켰다.
+    어떤 프로토콜이 켜지고 꺼지더라도 박자와 화성은 악보를 따르므로, 트래픽이 무작위로 변해도 음악은 깨지지 않는다.
+  </p>
+  <h3>1.2 목표</h3>
+  <ol>
+    <li>곡의 모든 소리를 VCV Rack 의 모듈 패치로 연주한다. 원곡 음원은 재생하지 않고, 악보와 원곡 분석을 바탕으로 각 파트를 새로 만든다.</li>
+    <li>TouchDesigner 에서 앨범 커버를 프로토콜별 색의 산점도로 실시간 시각화한다.</li>
+    <li>트래픽이 많은 파트는 풍성하게, 없는 파트는 들리지 않게 연주한다. 단순한 음량 조절이 아니라 음 수·리듬·음색이 함께 변해야 하며, 곡은 한 번 끝나지 않고 계속 반복되어야 한다.</li>
+    <li>이를 위해 PC 의 모든 패킷을 C/C++ 로 직접 캡처하고 프로토콜을 분류한다.</li>
+  </ol>
+  <h3>1.3 결과물</h3>
+  <table>
+    <tr><th style="width:30%">제출 파일</th><th>내용</th></tr>
+    <tr><td><code>netorch.toe</code></td><td>TouchDesigner 프로젝트. 열면 캡처와 연주 진행, 영상이 함께 시작된다. 커버 점 데이터가 파일 안에 들어 있다.</td></tr>
+    <tr><td><code>netorch.vcv</code></td><td>VCV Rack 패치. 8 개 모듈 행이 각각 OSC 주소 <code>/r1</code>–<code>/r8</code> 의 파트를 연주한다. 곡의 모든 소리가 여기서 난다.</td></tr>
+    <tr><td><code>문서.pdf</code></td><td>본 보고서</td></tr>
+  </table>
+  <p class="note">
+    시연 PC 에는 위 파일과 함께 패킷 캡처 엔진 <code>netorch.dll</code>(TouchDesigner 가 불러 씀), 콘솔 프로그램 <code>netorch.exe</code>, 악보 <code>sweetly.txt</code>,
+    VCV Rack 용 OSC 수신 플러그인(<code>vcv_plugins</code> 폴더)과 실행 파일 <code>vcv.bat</code> 이 같은 폴더에 있다. 원곡 음원 파일은 포함하지 않는다.
+  </p>
+</section>
+
+<section>
+  <h2>2. 관련 기술</h2>
+  <table>
+    <tr><th style="width:24%">기술</th><th>사용 목적</th></tr>
+    <tr><td>Npcap (libpcap 호환)</td><td>Windows 에서 네트워크 장치의 원시 패킷을 수집한다. SDK 없이 <code>wpcap.dll</code> 을 실행 중에 불러와 사용하였다.</td></tr>
+    <tr><td>오선 악보 옮기기</td><td>구매한 피아노 악보(Lord Kael, 「Sweetly」, MuseScore PDF)의 음표 글리프 좌표를 Python 으로 읽어 음높이·박자·길이를 얻고, 한 마디 48 칸(셋잇단·일곱잇단까지 표현) 악보 파일로 옮겼다.</td></tr>
+    <tr><td>오디오 분석<br>(SciPy, librosa)</td><td>원곡을 소리로 쓰지 않고 분석에만 사용하였다. 대역 통과 필터와 온셋(onset) 세기로 16 분음표 격자의 드럼 패턴을, FFT 최대 주파수로 8 분음표 단위의 베이스 음을, 격자의 선명도로 정확한 템포를 구하였다.</td></tr>
+    <tr><td>감산 합성</td><td>오실레이터(또는 노이즈) → 저역 통과 필터 → 엔벨로프 → 앰프의 기본 구조로 VCV Rack 의 모든 파트 음색을 만들었다.</td></tr>
+    <tr><td>알고리즘 리버브<br>(Valley Plateau)</td><td>Dattorro 형 플레이트 리버브. 마지막 믹서 뒤에 두어 모든 파트에 공연장의 울림과 좌우 폭을 준다.</td></tr>
+    <tr><td>OSC</td><td>VCV Rack 에는 OSC(UDP 7001)로 음높이·게이트·세기를, 외부 TouchDesigner 에는 OSC(UDP 7000)로 프레임 데이터를 보낸다. 가상 MIDI 드라이버를 설치할 필요가 없다.</td></tr>
+    <tr><td>TouchDesigner</td><td>Script CHOP 의 값으로 원 도형을 GPU 인스턴싱하여 3 만여 개의 점을 그린다. 패킷 캡처 엔진(DLL)과 직접 연동한다.</td></tr>
+    <tr><td>VCV Rack 2</td><td>오픈소스 모듈러 신시사이저. 8 개 행의 모듈 패치로 곡의 모든 파트를 연주한다.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>3. 시스템 설계</h2>
+  <h3>3.1 전체 구조</h3>
+  <figure>
+    <svg viewBox="0 0 860 320" width="100%" role="img">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d5f63"/></marker></defs>
+      <g font-size="14" fill="#1d1a1b">
+        <rect x="16" y="40" width="150" height="70" rx="8" fill="#eef3f8" stroke="#7c95ad"/>
+        <text x="91" y="70" text-anchor="middle" font-weight="700">Npcap</text>
+        <text x="91" y="92" text-anchor="middle" font-size="12" fill="#555">PC 의 모든 패킷</text>
+        <rect x="16" y="200" width="150" height="70" rx="8" fill="#eef3f8" stroke="#7c95ad"/>
+        <text x="91" y="230" text-anchor="middle" font-weight="700">sweetly.txt</text>
+        <text x="91" y="252" text-anchor="middle" font-size="12" fill="#555">피아노 악보 + 원곡 분석</text>
+        <rect x="200" y="16" width="380" height="292" rx="10" fill="#fbf6f7" stroke="#c9b4ba" stroke-dasharray="5 4"/>
+        <text x="214" y="36" font-size="12" fill="#8c1c32">netorch.dll / netorch.exe (C17)</text>
+        <rect x="220" y="54" width="160" height="62" rx="8" fill="#fff" stroke="#8c1c32"/>
+        <text x="300" y="80" text-anchor="middle" font-weight="700">capture</text>
+        <text x="300" y="100" text-anchor="middle" font-size="12" fill="#555">16 종 프로토콜 분류</text>
+        <rect x="402" y="54" width="160" height="62" rx="8" fill="#fff" stroke="#8c1c32"/>
+        <text x="482" y="80" text-anchor="middle" font-weight="700">conductor</text>
+        <text x="482" y="100" text-anchor="middle" font-size="12" fill="#555">pps → 7 개 층의 세기</text>
+        <rect x="220" y="150" width="160" height="62" rx="8" fill="#fff" stroke="#8c1c32"/>
+        <text x="300" y="176" text-anchor="middle" font-weight="700">score · arranger</text>
+        <text x="300" y="196" text-anchor="middle" font-size="12" fill="#555">코드 진행 + 편곡 규칙</text>
+        <rect x="402" y="150" width="160" height="62" rx="8" fill="#fff" stroke="#8c1c32"/>
+        <text x="482" y="176" text-anchor="middle" font-weight="700">sequencer</text>
+        <text x="482" y="196" text-anchor="middle" font-size="12" fill="#555">♩=118 · 48 마디 무한 반복</text>
+        <rect x="220" y="240" width="342" height="52" rx="8" fill="#fff" stroke="#8c1c32"/>
+        <text x="391" y="264" text-anchor="middle" font-weight="700">OSC 송신 (UDP 7001)</text>
+        <text x="391" y="282" text-anchor="middle" font-size="12" fill="#555">파트별 음높이 · 게이트 · 세기 · mod</text>
+        <rect x="640" y="40" width="200" height="80" rx="8" fill="#f2f0f8" stroke="#8a7fb0"/>
+        <text x="740" y="72" text-anchor="middle" font-weight="700">VCV Rack</text>
+        <text x="740" y="94" text-anchor="middle" font-size="12" fill="#555">8 행 모듈 → 스피커</text>
+        <rect x="640" y="200" width="200" height="80" rx="8" fill="#f2f0f8" stroke="#8a7fb0"/>
+        <text x="740" y="232" text-anchor="middle" font-weight="700">TouchDesigner</text>
+        <text x="740" y="254" text-anchor="middle" font-size="12" fill="#555">커버 산점도 · 패킷 꽃</text>
+      </g>
+      <g stroke="#6d5f63" stroke-width="1.6" fill="none">
+        <path d="M166,75 L218,85" marker-end="url(#ah)"/>
+        <path d="M380,85 L400,85" marker-end="url(#ah)"/>
+        <path d="M482,116 L482,148" marker-end="url(#ah)"/>
+        <path d="M166,235 L218,190" marker-end="url(#ah)"/>
+        <path d="M380,181 L400,181" marker-end="url(#ah)"/>
+        <path d="M482,212 L482,238" marker-end="url(#ah)"/>
+        <path d="M562,170 L638,88" marker-end="url(#ah)"/>
+        <path d="M562,195 L638,238" marker-end="url(#ah)"/>
+      </g>
+    </svg>
+    <figcaption>그림 1. 시스템 구조 — 패킷이 지휘자(conductor)를 거쳐 악보·편곡과 만나 소리와 영상이 된다</figcaption>
+  </figure>
+  <p>
+    패킷 캡처 엔진은 세 개의 스레드로 동작한다. 캡처 스레드(장치당 1 개)가 패킷을 분류해 큐에 넣고, 지휘자 스레드가 16 ms 마다 큐를 비워 프로토콜별 초당 패킷 수(pps)와 층별 세기를 계산한다.
+    오디오 스레드는 소리를 내지 않고 48 kHz 시계 역할만 하며, 한 마디를 48 칸(16 분음표의 1/3)으로 나누어 칸마다 편곡기를 호출해 음표를 OSC 로 VCV Rack 에 보낸다. 마디 번호는 48 마디 악보를 돌기 때문에 곡은 끝나지 않고 계속 이어진다.
+  </p>
+
+  <h3>3.2 프로토콜과 악기 층의 대응</h3>
+  <p>
+    곡을 7 개의 소리 층으로 나누고, <b>일반 PC 에서 가장 많이 잡히는 프로토콜일수록 소리에 미치는 영향이 큰 층</b>을 맡겼다.
+    실제 측정에서 HTTPS 와 일반 TCP 가 가장 많고, UDP·QUIC·DNS, LAN 탐색 패킷(ARP·mDNS·SSDP 등), 관리 패킷 순으로 적었다. 따라서 가장 많은 HTTPS 가 곡의 얼굴인 선율을, 그 다음인 TCP 가 피아노 반주를, UDP·QUIC 이 베이스를 맡아 평소 사용만으로도 곡의 뼈대가 살아 있고, 드문 패킷은 장식음으로 나타난다.
+  </p>
+  <table>
+    <tr><th style="width:12%">층</th><th style="width:30%">편곡에서 맡는 부분</th><th>프로토콜 (판별 기준)</th><th style="width:11%">VCV 행</th></tr>
+    <tr><td>lead</td><td>악보 오른손의 맨 윗음 (선율)</td><td>HTTPS (TCP 443·8443, TLS 레코드 헤더 감지)</td><td>4 리드</td></tr>
+    <tr><td>chords</td><td>피아노 악보의 반주 (선율 아래 모든 음)</td><td>TCP (그 밖의 포트)</td><td>1 피아노</td></tr>
+    <tr><td>bass</td><td>악보 왼손의 낮은 음 (G3 아래)</td><td>UDP (그 밖의 포트), QUIC (UDP 443)</td><td>3 베이스</td></tr>
+    <tr><td>kick</td><td>원곡에서 받아 적은 킥 패턴</td><td>DNS (53, 853), WebRTC (STUN 3478, SIP 5060, 19302–19309)</td><td>2 킥</td></tr>
+    <tr><td>snare</td><td>스네어 · 고스트 노트</td><td>ARP, mDNS/LLMNR, SSDP/WS-Discovery, NetBIOS/SMB, IGMP</td><td>5 스네어</td></tr>
+    <tr><td>hats</td><td>3 박 클랩 + 셰이커</td><td>ICMP/ICMPv6, NTP (123), DHCP (67–68, 546–547)</td><td>6 셰이커</td></tr>
+    <tr><td>air</td><td>선율 음을 띄엄띄엄 울리는 종소리</td><td>HTTP (80·8080·8000), SSH/RDP (22, 3389)</td><td>7 벨</td></tr>
+    <tr><td>—</td><td>패킷 아르페지오 (4.3 절)</td><td>모든 패킷</td><td>8 플럭</td></tr>
+  </table>
+
+  <h3>3.3 트래픽 세기 계산</h3>
+  <p>
+    프로토콜별 pps 는 0.8 초 시간 상수의 지수 이동 평균으로 구하고, 같은 층에 속한 프로토콜의 pps 를 합한다. 층의 세기 <i>L</i> 은 다음과 같이 0–1 로 정규화한다.
+  </p>
+  <pre>L = log(1 + rate) / log(1 + max(peak, FULL))      peak : 최근 30 초 최대치 (지수 감쇠)
+FULL = { chords 40, kick 40, bass 20, lead 20, snare 10, hats 4, air 4 } pps</pre>
+  <p>
+    로그 척도를 쓴 이유는 트래픽이 수 pps 에서 수천 pps 까지 넓게 변하기 때문이다. 기준치 <code>FULL</code> 을 두어 트래픽이 아주 적을 때 작은 변화가 최대 세기로 과장되지 않게 하였다.
+    세기는 올라갈 때 0.25 초, 내려갈 때 2 초로 부드럽게 따라가며, 갑작스러운 버스트에도 음악이 끊기지 않고 자연스럽게 커졌다 잦아든다.
+  </p>
+</section>
+
+<section>
+  <h2>4. 구현</h2>
+  <p>
+    작품의 중심은 VCV Rack 패치 <code>netorch.vcv</code> 와 TouchDesigner 프로젝트 <code>netorch.toe</code> 이다. 두 프로그램은 같은 악보 진행과 같은 트래픽 세기를 받아,
+    VCV Rack 은 곡의 모든 소리를, TouchDesigner 는 영상을 맡는다. 직접 개발한 패킷 캡처 엔진(C17)은 두 프로그램에 패킷 데이터와 트래픽 세기를 공급하며, 4.4 절에서 다룬다.
+  </p>
+
+  <h3>4.1 TouchDesigner — 영상 (<code>netorch.toe</code>)</h3>
+  <p>
+    <code>.toe</code> 를 열면 짧은 연동 스크립트가 같은 폴더의 패킷 캡처 엔진(<code>netorch.dll</code>)을 불러 캡처와 연주 진행을 시작하고, 매 프레임 패킷·음표·층별 세기를 받아 화면을 갱신한다.
+    엔진이 만든 음표는 OSC 로 VCV Rack 에 전달되어 소리가 나며, 외부의 <code>netorch.exe</code> 가 OSC 로 보내는 프레임을 받는 방식으로도 전환할 수 있다.
+  </p>
+  <figure>
+    <svg viewBox="0 0 860 300" width="100%" role="img">
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d5f63"/></marker></defs>
+      <g font-size="12.5" fill="#1d1a1b" text-anchor="middle">
+        <rect x="14" y="24" width="140" height="54" rx="7" fill="#eef3f8" stroke="#7c95ad"/>
+        <text x="84" y="46" font-weight="700">netorch.dll</text><text x="84" y="64" font-size="11" fill="#555">패킷 캡처 엔진 · 매 프레임</text>
+        <rect x="14" y="118" width="140" height="54" rx="7" fill="#eef3f8" stroke="#7c95ad"/>
+        <text x="84" y="140" font-weight="700">cover_points</text><text x="84" y="158" font-size="11" fill="#555">Text DAT · 3 만여 점</text>
+        <rect x="190" y="70" width="140" height="54" rx="7" fill="#fff" stroke="#8c1c32"/>
+        <text x="260" y="92" font-weight="700">연동 스크립트</text><text x="260" y="110" font-size="11" fill="#555">패킷 캡처 엔진 연동</text>
+        <rect x="366" y="14" width="150" height="40" rx="7" fill="#fff" stroke="#8c1c32"/>
+        <text x="441" y="39">Script CHOP · ground</text>
+        <rect x="366" y="76" width="150" height="40" rx="7" fill="#fff" stroke="#8c1c32"/>
+        <text x="441" y="101">Script CHOP · points</text>
+        <rect x="366" y="138" width="150" height="40" rx="7" fill="#fff" stroke="#8c1c32"/>
+        <text x="441" y="163">Script CHOP · panel</text>
+        <rect x="552" y="14" width="140" height="164" rx="7" fill="#f2f0f8" stroke="#8a7fb0"/>
+        <text x="622" y="56" font-weight="700">Geometry COMP ×3</text><text x="622" y="76" font-size="11" fill="#555">원·사각형 SOP</text><text x="622" y="94" font-size="11" fill="#555">GPU 인스턴싱</text><text x="622" y="112" font-size="11" fill="#555">위치·크기·색·투명도</text><text x="622" y="130" font-size="11" fill="#555">Constant MAT</text>
+        <rect x="728" y="70" width="118" height="54" rx="7" fill="#f2f0f8" stroke="#8a7fb0"/>
+        <text x="787" y="92" font-weight="700">Render TOP</text><text x="787" y="110" font-size="11" fill="#555">직교 카메라</text>
+        <rect x="14" y="224" width="150" height="54" rx="7" fill="#fff" stroke="#8c1c32"/>
+        <text x="89" y="246" font-weight="700">Blur + Level</text><text x="89" y="264" font-size="11" fill="#555">글로우</text>
+        <rect x="190" y="224" width="150" height="54" rx="7" fill="#fff" stroke="#8c1c32"/>
+        <text x="265" y="246" font-weight="700">Over · Add</text><text x="265" y="264" font-size="11" fill="#555">배경 + 글로우 합성</text>
+        <rect x="366" y="224" width="150" height="54" rx="7" fill="#fff" stroke="#8c1c32"/>
+        <text x="441" y="246" font-weight="700">Noise × Multiply</text><text x="441" y="264" font-size="11" fill="#555">필름 그레인</text>
+        <rect x="552" y="224" width="140" height="54" rx="7" fill="#fff" stroke="#8c1c32"/>
+        <text x="622" y="246" font-weight="700">Text TOP ×5</text><text x="622" y="264" font-size="11" fill="#555">Table DAT 배치 · Over</text>
+        <rect x="728" y="224" width="118" height="54" rx="7" fill="#f4e4e8" stroke="#8c1c32"/>
+        <text x="787" y="246" font-weight="700">Null · out1</text><text x="787" y="264" font-size="11" fill="#555">1280×720</text>
+      </g>
+      <g stroke="#6d5f63" stroke-width="1.5" fill="none">
+        <path d="M154,51 L188,86" marker-end="url(#ah2)"/><path d="M154,145 L188,110" marker-end="url(#ah2)"/>
+        <path d="M330,90 L364,34" marker-end="url(#ah2)"/><path d="M330,97 L364,96" marker-end="url(#ah2)"/><path d="M330,104 L364,158" marker-end="url(#ah2)"/>
+        <path d="M516,34 L550,40" marker-end="url(#ah2)"/><path d="M516,96 L550,96" marker-end="url(#ah2)"/><path d="M516,158 L550,152" marker-end="url(#ah2)"/>
+        <path d="M692,97 L726,97" marker-end="url(#ah2)"/>
+        <path d="M787,124 L787,180 L89,180 L89,222" marker-end="url(#ah2)"/>
+        <path d="M164,251 L188,251" marker-end="url(#ah2)"/><path d="M340,251 L364,251" marker-end="url(#ah2)"/><path d="M516,251 L550,251" marker-end="url(#ah2)"/><path d="M692,251 L726,251" marker-end="url(#ah2)"/>
+      </g>
+    </svg>
+    <figcaption>그림 2. netorch.toe 의 오퍼레이터 네트워크 — 데이터(DAT) → 점 데이터(CHOP) → 인스턴싱(COMP) → 렌더·합성(TOP)</figcaption>
+  </figure>
+  <figure>
+    <img src="shot_td_network.png" alt="TouchDesigner 네트워크 화면">
+    <figcaption>그림 3. 실제 TouchDesigner 네트워크 편집기 화면 (오른쪽 끝 <code>out1</code> 이 최종 출력)</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:26%">오퍼레이터</th><th>역할</th></tr>
+    <tr><td>Script CHOP ×3</td><td>패킷 캡처 엔진에서 받은 데이터로 배경 점, 꽃·꽃잎·범례 점, 패널 막대의 위치·크기·색·투명도를 채널로 내보낸다.</td></tr>
+    <tr><td>Geometry COMP ×3</td><td>원(12 각형)·사각형 SOP 하나를 CHOP 채널 수만큼 GPU 인스턴싱하여 3 만여 개의 점을 한 번에 그린다. 깊이값으로 배경 → 꽃 → 꽃잎 → UI 순서를 정한다.</td></tr>
+    <tr><td>Render TOP · Camera COMP</td><td>직교 카메라로 화면 좌표와 픽셀이 1:1 로 대응하도록 렌더링한다 (8× 안티에일리어싱).</td></tr>
+    <tr><td>Blur · Level · Add</td><td>렌더 결과를 흐리게 더해, 켜진 꽃 점에 은은한 빛번짐을 준다.</td></tr>
+    <tr><td>Noise · Multiply</td><td>매 프레임 바뀌는 단색 노이즈를 곱해 앨범 커버의 필름 질감을 살린다.</td></tr>
+    <tr><td>Text TOP ×5 · Table DAT</td><td>제목·코드·본문·보조·수치 다섯 가지 글자 스타일. 각 Text TOP 이 Table DAT 의 여러 줄을 좌표대로 배치한다.</td></tr>
+    <tr><td>OSC In DAT</td><td><code>source</code> 를 <code>osc</code> 로 바꾸면 외부 exe 의 프레임(UDP 7000)을 받는다.</td></tr>
+  </table>
+
+  <p><b>커버 점묘 산점도.</b>
+    앨범 커버를 480×480 격자로 나누고, 화소 색으로 꽃·잎·하늘·벽(펜스, 기둥)을 구분하였다. 꽃 9,000 점과 배경 22,000 점을 원래 색 그대로 뽑아 <b>커버를 약 3 만 개의 3 px 점으로 다시 그린 산점도</b>를 만들었다(그림 4-a).
+    3 만 점 모두가 패킷에 반응하도록 영역마다 층을 정하였다(그림 4-b). 꽃 군집은 chords 와 kick 에 번갈아, 왼쪽·오른쪽 잎은 bass 와 lead, 펜스와 기둥은 snare, 왼쪽·오른쪽 하늘은 hats 와 air 에 배정하였다.
+  </p>
+  <p><b>프로토콜 색.</b> 꽃만 분홍으로 빛나지 않도록 커버의 네 가지 색에서 프로토콜 색을 골랐다.
+    HTTPS 는 빨강, TCP 는 분홍(꽃), UDP·QUIC·DNS·WebRTC 는 초록 계열(잎), ARP·mDNS·SSDP·NetBIOS·IGMP 는 흰색(기둥), ICMP·NTP·DHCP·HTTP·SSH 는 파랑 계열(하늘)이다.
+    그래서 웹을 쓰면 꽃이, 영상·게임(UDP)이 돌면 잎이, 장치 탐색이 오가면 기둥이, 관리 패킷이 오면 하늘이 빛난다.
+  </p>
+  <div class="pair">
+    <figure><img src="points_photo.png" alt=""><figcaption>그림 4-a. 커버를 3 만여 점으로 재구성</figcaption></figure>
+    <figure><img src="points_kind.png" alt=""><figcaption>그림 4-b. 영역별 담당 층 (색 = 그 층 프로토콜 색)</figcaption></figure>
+  </div>
+  <ul>
+    <li><b>패킷 하나 = 점 하나.</b> 패킷이 오면 그 층의 영역에서 점 하나가 프로토콜 색으로 켜지고 약 2.4 초에 걸쳐 원래 색으로 돌아간다. 같은 서버의 패킷은 해시로 같은 부근에 핀다.</li>
+    <li>층의 세기가 높을수록 영역의 더 많은 점이 상시로 피어 있어, 트래픽이 많으면 그 영역 전체가 만개하고 없으면 시든 듯 어두워진다. 점의 크기는 실제 소리 크기(meter)에 맞춰 숨쉬듯 커진다.</li>
+    <li>보내는 패킷의 일부는 꽃잎이 되어 바람에 흔들리며 떨어진다.</li>
+    <li>왼쪽 패널에는 곡 제목, 현재 코드, 마디·시간·템포, 진행 막대와 프로토콜별 색 점, pps 막대를 표시한다. 글자는 Segoe UI Light 의 Text TOP 다섯 개로, 막대와 점은 같은 인스턴싱 방식의 사각형·원으로 그린다.</li>
+      </ul>
+  <p><b>설정.</b> <code>/project1/settings</code> 표에서 시연 조건을 바꿀 수 있다.</p>
+  <table>
+    <tr><th style="width:18%">항목</th><th style="width:16%">기본값</th><th>의미</th></tr>
+    <tr><td><code>source</code></td><td>dll</td><td>dll = 엔진을 직접 실행, osc = 외부 exe 의 프레임을 받음</td></tr>
+    <tr><td><code>simulate</code></td><td>0</td><td>1 이면 실제 캡처 대신 가상 트래픽</td></tr>
+    <tr><td><code>audible</code></td><td>0</td><td>1 이면 엔진 내장 신스도 함께 소리를 낸다 (기본은 VCV Rack 만)</td></tr>
+    <tr><td><code>volume</code></td><td>0.8</td><td>내장 신스 음량 (<code>audible</code> 1 일 때)</td></tr>
+    <tr><td><code>midi</code></td><td>(자동)</td><td><code>none</code> 이면 VCV Rack 연결(OSC 7001)을 끈다</td></tr>
+    <tr><td><code>perform</code></td><td>1</td><td>열자마자 전체 화면(Perform 모드)으로 전환</td></tr>
+  </table>
+
+  <h3>4.2 VCV Rack — 모듈러 오케스트라 (<code>netorch.vcv</code>)</h3>
+  <p>
+    VCV Rack 패치는 곡의 모든 소리를 내도록 8 개의 모듈 행으로 구성하였다. 1–7 행은 7 개 소리 층을, 8 행은 패킷 아르페지오를 연주한다. 패킷 캡처 엔진이 악보 진행과 트래픽 세기에 맞춰 보내는 음표는 행마다 OSC 주소 <code>/r1</code>–<code>/r8</code> 로, 층의 세기는 <code>/rN/mod</code> 로 들어온다.
+    각 행 맨 앞의 OSC 수신 모듈(trowaSoft cvOSCcv)은 <code>/pitch</code>·<code>/gate</code>·<code>/vel</code> 메시지를 8 음 폴리 케이블로, <code>/mod</code> 를 단일 전압으로 바꾸고, 이 전압이 오실레이터·필터·엔벨로프·앰프를 제어한다.
+    MIDI 대신 OSC 를 쓴 것은 가상 MIDI 드라이버 설치 없이, 플러그인 파일만으로 어느 PC 에서나 연결되게 하기 위해서이다.
+  </p>
+  <figure>
+    <svg viewBox="0 0 860 210" width="100%" role="img">
+      <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6d5f63"/></marker></defs>
+      <g font-size="12.5" fill="#1d1a1b" text-anchor="middle">
+        <rect x="14" y="40" width="120" height="120" rx="7" fill="#2b2b2e" stroke="#555"/>
+        <text x="74" y="66" fill="#fff" font-weight="700">cvOSCcv</text><text x="74" y="84" fill="#bbb" font-size="11">주소 /rN (1–8)</text>
+        <text x="74" y="108" fill="#9fd3ea" font-size="11">V/OCT · GATE</text><text x="74" y="126" fill="#9fd3ea" font-size="11">VEL · MOD</text>
+        <rect x="170" y="40" width="110" height="60" rx="7" fill="#f4f1e6" stroke="#a89a60"/>
+        <text x="225" y="66" font-weight="700">VCO</text><text x="225" y="84" font-size="11" fill="#555">층별 파형 / Noise</text>
+        <rect x="316" y="40" width="110" height="60" rx="7" fill="#f4f1e6" stroke="#a89a60"/>
+        <text x="371" y="66" font-weight="700">VCF</text><text x="371" y="84" font-size="11" fill="#555">저역 통과</text>
+        <rect x="316" y="124" width="110" height="52" rx="7" fill="#f8e9ed" stroke="#c91847"/>
+        <text x="371" y="148" font-weight="700">ADSR</text><text x="371" y="164" font-size="11" fill="#555">층별 엔벨로프</text>
+        <rect x="462" y="40" width="110" height="60" rx="7" fill="#f4f1e6" stroke="#a89a60"/>
+        <text x="517" y="66" font-weight="700">VCA-1</text><text x="517" y="84" font-size="11" fill="#555">엔벨로프</text>
+        <rect x="608" y="40" width="110" height="60" rx="7" fill="#f4f1e6" stroke="#a89a60"/>
+        <text x="663" y="66" font-weight="700">VCA-1</text><text x="663" y="84" font-size="11" fill="#555">벨로시티</text>
+        <rect x="748" y="40" width="98" height="120" rx="7" fill="#2b2b2e" stroke="#555"/>
+        <text x="797" y="74" fill="#fff" font-weight="700">VCMixer</text><text x="797" y="92" fill="#bbb" font-size="11">행마다 1 개</text>
+        <text x="797" y="124" fill="#fff" font-weight="700">↓ 아래 행</text><text x="797" y="140" fill="#bbb" font-size="11">끝 → 리버브</text>
+      </g>
+      <g stroke-width="1.8" fill="none">
+        <path d="M134,62 L168,66" stroke="#0986ad" marker-end="url(#ah3)"/>
+        <path d="M280,70 L314,70" stroke="#c9b70e" marker-end="url(#ah3)"/>
+        <path d="M426,70 L460,70" stroke="#c9b70e" marker-end="url(#ah3)"/>
+        <path d="M572,70 L606,70" stroke="#c9b70e" marker-end="url(#ah3)"/>
+        <path d="M718,70 L746,80" stroke="#888" marker-end="url(#ah3)"/>
+        <path d="M134,118 C220,118 250,30 340,38" stroke="#0c8e15" marker-end="url(#ah3)"/>
+        <path d="M134,104 L314,146" stroke="#c91847" marker-end="url(#ah3)"/>
+        <path d="M426,150 C470,150 480,110 500,102" stroke="#c91847" marker-end="url(#ah3)"/>
+        <path d="M134,132 C300,200 560,200 640,102" stroke="#0c8e15" marker-end="url(#ah3)"/>
+      </g>
+      <g font-size="11" fill="#555">
+        <text x="138" y="54">V/OCT</text><text x="236" y="26">MOD → FREQ</text><text x="212" y="134">GATE</text><text x="420" y="196">VEL</text>
+      </g>
+    </svg>
+    <figcaption>그림 5. 한 행의 신호 흐름. 8 개 행 × 7 모듈 + 리버브 1 + 오디오 1 = 모듈 58 개, 케이블 80 개</figcaption>
+  </figure>
+  <div class="pair shots">
+    <figure><img src="shot_vcv_all.png" alt=""><figcaption>그림 6-a. 패치 위쪽 (각 행이 같은 구조)</figcaption></figure>
+    <figure><img src="shot_vcv_row.png" alt=""><figcaption>그림 6-b. 아래쪽: 7·8 행 → Plateau 리버브 → AUDIO</figcaption></figure>
+  </div>
+  <table>
+    <tr><th>행</th><th>음원</th><th class="num">VCF 컷오프 / 공명</th><th class="num">ADSR (A / D / S / R)</th><th class="num">믹서</th><th>의도한 소리</th></tr>
+    <tr><td>1 피아노</td><td>VCO 톱니파</td><td class="num">0.50 / 0.10</td><td class="num">0 / 0.80 / 0 / 0.62</td><td class="num">0.62</td><td>타건 순간 밝고 울리며 어두워지는 피아노 (ADSR→필터 0.32)</td></tr>
+    <tr><td>2 킥</td><td>VCO 사인파</td><td class="num">0.55 / 0.10</td><td class="num">0 / 0.30 / 0 / 0.15</td><td class="num">0.92</td><td>짧고 둥근 저음 타격</td></tr>
+    <tr><td>3 베이스</td><td>VCO 삼각파</td><td class="num">0.38 / 0.05</td><td class="num">0 / 0.70 / 0.15 / 0.50</td><td class="num">0.75</td><td>현을 뜯듯 줄어드는 베이스 (트래픽에 따른 필터 변화 없음)</td></tr>
+    <tr><td>4 리드</td><td>VCO 톱니파</td><td class="num">0.56 / 0.10</td><td class="num">0 / 0.72 / 0 / 0.55</td><td class="num">0.66</td><td>또렷하게 치고 줄어드는 선율 (ADSR→필터 0.30)</td></tr>
+    <tr><td>5 스네어</td><td>Noise</td><td class="num">0.60 / 0.20</td><td class="num">0 / 0.22 / 0 / 0.15</td><td class="num">0.62</td><td>노이즈 스네어</td></tr>
+    <tr><td>6 셰이커</td><td>Noise</td><td class="num">0.85 / 0.30</td><td class="num">0 / 0.12 / 0 / 0.10</td><td class="num">0.60</td><td>짧고 밝은 클랩·셰이커</td></tr>
+    <tr><td>7 벨</td><td>VCO 사인파</td><td class="num">0.90 / 0.05</td><td class="num">0 / 0.75 / 0 / 0.60</td><td class="num">0.30</td><td>가끔 울리는 종소리</td></tr>
+    <tr><td>8 플럭</td><td>VCO 사인파</td><td class="num">0.75 / 0.05</td><td class="num">0.19 / 0.80 / 0 / 0.55</td><td class="num">0.30</td><td>패킷이 튕기는 부드러운 음</td></tr>
+  </table>
+  <p class="note">값은 VCV Rack 노브의 0–1 정규화 값이다. 믹서는 행마다 하나씩 두고, 위 행 믹서의 출력을 바로 아래 행 믹서의 두 번째 입력으로 받아 세로로 이었다. 마지막 행의 믹서(마스터 0.18)가 Plateau 리버브(Dry 1.0, Wet 0.16, Size 0.60, Decay 0.55, Pre-delay 15 ms)를 거쳐 오디오 모듈로 보낸다.</p>
+  <p>
+    <b>클래식한 울림.</b> 기본 모듈만으로는 소리가 건조하고 기계적으로 들렸다. 그래서 세 가지를 더하였다. ① 출력 앞의 홀 리버브(Valley Plateau)로 공연장의 잔향과 좌우 폭을 주고, ② 피아노와 리드는 톱니파에 엔벨로프를 필터에도 걸어, 실제 피아노처럼 건반을 친 순간은 밝고 울리는 동안 어두워지며 사라지게 하고, ③ 엔진이 음마다 세기를 ±10 % 범위에서 조금씩 다르게 보내 사람이 치는 듯한 강약을 만들었다.
+  </p>
+  <p>
+    <b>배치.</b> 케이블이 행 밖으로 길게 가로지르지 않도록 한 행의 모듈을 신호 순서대로 붙여 놓고, 믹서도 행마다 두어 모든 케이블이 자기 행 안이나 바로 아래 행으로만 이어지게 하였다(그림 6). 노이즈 행(5·6 행)은 오실레이터 자리에 폭이 좁은 Noise 모듈이 들어간다.
+  </p>
+  <p>
+    <b>트래픽이 VCV 소리를 바꾸는 방식.</b> 층의 세기는 세 갈래로 VCV 소리에 반영된다. 첫째, mod 전압 → VCF 의 FREQ CV(감도 0.40)로 트래픽이 많을수록 필터가 열려 소리가 밝아진다.
+    둘째, 벨로시티 → 두 번째 VCA 로 음 하나하나의 세기가 커진다. 셋째, 들어오는 음표 자체가 세기에 따라 음 수와 리듬이 달라진다(4.3 절). 트래픽이 없는 층은 음표가 오지 않아 해당 행이 쉰다.
+  </p>
+  <p>
+    <b>연결.</b> 8 개의 수신 모듈은 모두 UDP 7001 포트를 함께 듣고, 주소 앞부분(<code>r1</code>–<code>r8</code>)으로 자기 행의 메시지만 받는다. 패치를 열면 자동으로 수신을 시작하므로 따로 설정할 것이 없다.
+    OSC 수신 플러그인(trowaSoft)과 리버브 플러그인(Valley)은 <code>vcv_plugins</code> 폴더에 함께 두었고, <code>vcv.bat</code> 으로 실행하면 VCV Rack 이 플러그인을 자동으로 풀어 불러온 뒤 패치를 연다. 패치의 오디오 출력은 실행한 PC 의 기본 스피커(WASAPI)로 맞춰지며, 다른 장치로 바꾸려면 맨 아래 AUDIO 모듈에서 고른다(부록 A.2).
+    패치는 VCV Rack 2.6.6 에서 모듈 58 개와 케이블 80 개가 모두 정상으로 동작함을 확인하였다.
+  </p>
+
+  <h3>4.3 편곡 — 악보, 원곡 분석, 세기에 따른 변화</h3>
+  <p><b>피아노 악보.</b> 곡의 피아노 악보(Lord Kael 「Sweetly」, MuseScore 에서 구매한 PDF, ♩=118, E♭ 단조, 29 마디)를 옮겼다. PDF 는 그림이 아니라 악보 글꼴(Leland)의 글리프로 되어 있어, Python(PyMuPDF)으로 음표 머리·임시표·점·마디선의 좌표를 읽고 오선 위치로 음높이를, 조표(♭6 개)와 마디 안 제자리표로 실제 음을, 머리 모양(온·2 분·4 분)과 다음 음까지의 간격으로 길이를 정했다(<code>src/analysis/notation.py</code>).
+    박자는 셋잇단음표(4 분·8 분)와 일곱잇단음표(23 마디)가 있어 8 분음표 격자로는 맞지 않으므로, 엔진의 격자를 한 마디 48 칸으로 늘리고 <code>piano 마디:칸:길이 음…</code> 형식으로 저장하였다. 붙임줄(28→29 마디)은 길이를 이어 붙였고, 8va 표시 구간은 악보대로 한 옥타브 올려 연주한다.</p>
+  <p>연주 순서는 악보의 반복 기호를 따라 펼쳤다. Intro 1–4 → 1–3, 5(2 번 엔딩) → Theme 6–13 ×2 → 14–21 ×2(악보는 5 회 반복) → Outro 22–29 의 48 마디이며, 마지막 페르마타 뒤 다시 Intro 로 돌아가 끝없이 이어진다.
+    Theme 의 화성은 <code>C♭maj9 | A♭m7♭5/B♭ B♭7♭9 | E♭m9 | E♭m9</code>, Outro 는 <code>C♭maj9 | B♭7♭9/A♭ | E♭m9 | E♭m9 | C♭maj9 | A♭m7 | B♭m7/A♭ | (페르마타)</code> 이다. 악보의 p·pp 구간(Intro, 14 마디, Outro)은 <code>calm</code> 으로 표시하여 음 세기를 0.6 배로 줄이고 드럼을 1·3 박 중심 타격만 남긴다.</p>
+  <p><b>원곡 분석 (소리로는 사용하지 않음).</b> 피아노 악보에는 드럼이 없으므로 원곡을 Python 으로 분석하여 드럼 패턴을 받아 적었고, 베이스 흐름은 악보 왼손과 맞는지 대조하는 데 썼다.</p>
+  <ul>
+    <li><b>템포.</b> 원곡 녹음의 박자를 먼저 맞춰야 패턴을 받아 적을 수 있다. 처음 박자 추적으로 얻은 123.05 BPM 으로 드럼을 격자에 맞추면 마디마다 위치가 밀려 패턴이 흐려졌다. 120–130 BPM 사이에서 템포를 바꿔 가며 드럼 온셋이 16 분음표 격자에 가장 선명하게 모이는 값을 찾아 <b>126.0 BPM</b> 을 얻었다. 받아 적은 패턴은 마디 안의 위치로 저장되므로 연주 템포는 악보의 ♩=118 을 따른다.</li>
+    <li><b>드럼.</b> 타악 성분을 저역(140 Hz 이하, 킥)·중역(180 Hz–3 kHz, 스네어)·고역(6 kHz 이상, 클랩) 으로 나누고 16 분음표 칸마다 온셋 세기를 구하였다. 본론 내내 같은 4 마디 하프타임 그루브(1 박 킥, 3 박 스네어·클랩)가 반복되었다.</li>
+    <li><b>베이스 (확인용).</b> 화성 성분의 저역에서 8 분음표마다 FFT 최대 주파수를 음으로 바꾸어 <code>B | A# | D# | D#→C#</code> 의 4 마디 흐름을 얻었다. 악보 왼손의 낮은 음(C♭·B♭·E♭)과 일치함을 확인한 뒤, 실제 연주에는 악보의 왼손을 그대로 쓴다.</li>
+  </ul>
+  <pre>마디      1 (Bmaj7)          2 (A#7)            3 (D#m7)           4 (D#m)
+kick   x...............   x...............   x..............x   x...............
+snare  ........x...x...   ....o...x...o...   ....o...xo.x..o.   ...o..oox..o....
+hats   ........x.......   ........x.......   ........x.......   ........x.......
+       (x = 타격, o = 고스트 노트, 16 분음표 단위)</pre>
+  <p><b>세기에 따른 편곡.</b> 편곡기는 16 분음표마다 각 층의 세기 <i>L</i> 을 약(0.04–0.35)·중(0.35–0.7)·강(0.7–1) 세 단계로 나누어 음표를 만든다. 세기가 바뀌어도 음높이와 박자는 악보를 벗어나지 않으므로, 트래픽이 무작위로 변해도 곡이 깨지지 않는다.</p>
+  <table>
+    <tr><th style="width:14%">층</th><th>약</th><th>중</th><th>강</th></tr>
+    <tr><td>피아노</td><td>2 박마다 화음의 아래 3 음</td><td>선율을 뺀 반주 전체</td><td>선율을 뺀 반주 전체 (더 세게)</td></tr>
+    <tr><td>베이스</td><td>2 박마다 왼손 낮은 음을 길게</td><td>왼손 낮은 음 그대로</td><td>왼손 낮은 음 그대로 (더 세게)</td></tr>
+    <tr><td>리드 (선율)</td><td>박마다 선율 음</td><td>선율 전체 (잇단음 포함)</td><td>선율 + 둘째 성부</td></tr>
+    <tr><td>킥 · 스네어</td><td>1·3 박 중심 타격만</td><td>패턴의 모든 타격</td><td>고스트 노트까지</td></tr>
+    <tr><td>셰이커</td><td>3 박 클랩만</td><td>클랩 + 8 분 셰이커</td><td>클랩 + 16 분 셰이커</td></tr>
+    <tr><td>벨</td><td>2 마디마다</td><td>2 마디마다</td><td>마디마다</td></tr>
+  </table>
+  <p>
+    <b>패킷 아르페지오.</b> 패킷이 들어올 때마다 해당 층의 카운터가 오르고, 8 분음표마다 가장 많이 들어온 층 하나가 현재 코드의 구성음을 한 음 연주한다(VCV 8 행). 음높이는 마디 안에서 정해진 아르페지오 순서(1-3-5-7-5-3-5-7)를 따르므로 선율이 코드 흐름과 맞는다.
+    트래픽은 음높이가 아니라 <b>연주 빈도와 세기</b>만 바꾼다.
+  </p>
+
+  <h3>4.4 데이터 공급 — 패킷 캡처 엔진 (C17)</h3>
+  <p><b>패킷 캡처</b></p>
+  <ul>
+    <li>Npcap 의 <code>wpcap.dll</code> 에서 필요한 함수 6 개만 <code>GetProcAddress</code> 로 가져와, 모든 장치를 promiscuous 모드(snaplen 128 B)로 열고 장치마다 스레드를 둔다.</li>
+    <li>Ethernet·VLAN·Loopback·Raw 링크 계층과 IPv4/IPv6(확장 헤더 포함), ARP 를 해석한다. 포트 표와 페이로드 검사(TLS 레코드 0x14–0x17, HTTP 요청 문자열)로 16 종을 구분한다.</li>
+    <li>내 PC 의 주소 목록을 모아 보내는 패킷과 받는 패킷을 구분하고, 상대 호스트 주소의 해시를 함께 기록한다. 이 해시는 화면에서 같은 서버의 패킷이 같은 자리에 피도록 하는 데 쓰인다.</li>
+    <li>Npcap 이 없거나 권한이 없으면 실제와 비슷한 비율의 시뮬레이션 트래픽으로 자동 전환한다.</li>
+  </ul>
+
+
+  </section>
+
+<section>
+  <h2>5. 결과 및 평가</h2>
+  <figure>
+    <img src="shot_td_output.png" alt="실행 화면">
+    <figcaption>그림 7. <code>netorch.toe</code> 실행 화면 — 실제 캡처 중. UDP(초록)로 잎과 꽃 군집, ICMP(파랑)로 하늘이 빛난다</figcaption>
+  </figure>
+  <h3>5.1 기능 확인</h3>
+  <table>
+    <tr><th style="width:32%">항목</th><th>결과</th></tr>
+    <tr><td>빌드</td><td>MSVC 2022, <code>/std:c17 /W4</code> 에서 경고 0 개로 DLL·EXE 빌드</td></tr>
+    <tr><td>실제 캡처</td><td>Npcap 장치를 열어 HTTPS·TCP·UDP·DNS·ICMP 등 실제 트래픽 분류 확인 (그림 7)</td></tr>
+    <tr><td>무한 반복</td><td>♩=118, 48 마디(Intro 8 + Theme 8 ×2 + 8 ×2 + Outro 8)가 마디 48 다음 다시 1 로 돌아가며 끝없이 이어짐</td></tr>
+    <tr><td>원곡 음원 미사용</td><td>제출 폴더에 원곡 파일이 없고, 엔진 내장 소리도 기본으로 꺼져 모든 소리가 VCV Rack 에서 남</td></tr>
+    <tr><td>VCV Rack</td><td>VCV Rack 2.6.6 에서 모듈 58/58, 케이블 80/80 정상, OSC 수신 8/8 자동 연결, 리버브 플러그인 자동 설치</td></tr>
+    <tr><td>TouchDesigner</td><td><code>.toe</code> 를 열면 패킷 캡처 엔진 연동 → 캡처·연주 진행·영상이 함께 시작</td></tr>
+  </table>
+  <h3>5.2 VCV Rack 출력 측정</h3>
+  <p>
+    VCV Rack 을 켜고 시뮬레이션 트래픽으로 엔진을 돌리면서, 리버브를 거쳐 스피커로 나가는 소리를 루프백으로 60 초 녹음하여 2 초 단위로 측정하였다(측정 중에는 시스템 음소거). 트래픽이 몰리는 구간에서는 파트가 늘며 소리가 커지고, 잦아드는 구간에서는 작아진다.
+  </p>
+  <table>
+    <tr><th>구간</th><th class="num">RMS</th><th class="num">최대 진폭</th></tr>
+    <tr><td>트래픽 적음</td><td class="num">0.036–0.059</td><td class="num">0.20–0.36</td></tr>
+    <tr><td>보통</td><td class="num">0.060–0.064</td><td class="num">0.31–0.39</td></tr>
+    <tr><td>트래픽 많음</td><td class="num">0.064–0.076</td><td class="num">0.34–0.49</td></tr>
+    <tr><td colspan="2">전체 최대 진폭 / 클리핑 샘플 수</td><td class="num">0.49 / 0</td></tr>
+  </table>
+  <h3>5.3 개선 과정</h3>
+  <table>
+    <tr><th style="width:30%">문제</th><th>원인과 해결</th></tr>
+    <tr><td>원곡 음원을 소리로 쓰면 안 됨</td><td>원곡 재생을 모두 걷어내고, 피아노 악보 + 원곡 분석(분석에만 사용)으로 모든 파트를 VCV Rack 에서 새로 연주하도록 변경</td></tr>
+    <tr><td>곡이 한 번 연주되고 끝남 / 너무 짧음</td><td>처음에는 4 마디 루프였으나, 구매한 악보 전체(29 마디)를 반복 기호대로 펼친 48 마디를 끝없이 반복</td></tr>
+    <tr><td>소리가 기계적임</td><td>홀 리버브(Plateau), 필터 엔벨로프(친 순간 밝고 점점 어두워짐), 음 세기의 미세한 변화 추가</td></tr>
+    <tr><td>음이 겹쳐 뭉개짐, 선율이 또렷하지 않음</td><td>긴 릴리스와 리버브 꼬리가 겹치고, 같은 선율을 피아노·리드·벨이 함께 길게 연주하였다. 피아노·리드를 서스테인 0 의 타건형 엔벨로프로 바꾸고 릴리스를 줄였으며, 선율은 리드만 맡고(피아노에서 제외) 벨은 드물게, 리버브는 Wet 0.25→0.16·Decay 0.70→0.55 로 줄였다</td></tr>
+    <tr><td>드럼이 마디마다 밀림</td><td>박자 추적 결과(123.05 BPM) 대신 드럼 격자가 가장 선명한 126.0 BPM 을 찾아 적용</td></tr>
+    <tr><td>VCV 출력이 찢어짐 (클리핑)</td><td>파트마다 ±5 V 인 음이 8 행에서 동시에 더해져 출력 기준(10 V)의 약 3 배가 되었다(RMS 0.93, 샘플 84 % 가 0.9 이상). 행별 믹서와 마스터를 다시 맞추고, 리버브를 넣은 뒤 마스터를 0.18 로 다시 조정하여 최대 0.5 안팎, 클리핑 0 으로 해결</td></tr>
+    <tr><td>VCV 케이블이 꼬여 보임</td><td>믹서를 행마다 두고 세로로 이어, 케이블이 자기 행 안에서만 흐르도록 재배치</td></tr>
+    <tr><td>화면이 분홍색뿐</td><td>커버의 꽃·잎·기둥·하늘 색으로 프로토콜 색을 정하고, 3 만 점 전체를 영역별 층에 배정</td></tr>
+    <tr><td>프로토콜 종류가 적음</td><td>16 종으로 확장, 많이 오가는 프로토콜을 중요한 파트(선율 HTTPS, 반주 TCP, 베이스 UDP·QUIC)에 배정</td></tr>
+    <tr><td>베이스가 계속 "우우웅" 울려 거슬림</td><td>QUIC·UDP 가 끊임없이 들어와 톱니파 베이스가 길게 지속되고, 트래픽 세기가 필터를 열고 닫아 와우처럼 울렸다. 삼각파로 바꾸고 서스테인을 0.5→0.2, 레벨을 1.00→0.75 로 낮추고, 베이스 행만 세기→필터 연결을 빼서 해결</td></tr>
+    <tr><td>악보를 줬는데도 곡이 어색하게 들림</td><td>원인은 ① 해상도 낮은 악보 그림을 눈으로 옮기며 생긴 리듬·음 오류(4 분 화음을 8 분 자리에 둠, D♮ 혼동), ② 셋잇단음표를 8 분 격자에 억지로 맞춤, ③ 분석한 베이스 라인과 악보 왼손의 충돌, ④ 성부 수 부족으로 음이 서로 끊김이었다. 구매한 벡터 PDF 에서 음표 좌표를 직접 읽어 다시 옮기고, 격자를 마디당 48 칸으로 늘리고, 베이스를 악보 왼손으로 바꾸고, 성부를 피아노 16·드럼 4 로 늘려 해결(음 끊김 의심 16 → 6, 조성 밖 음은 악보의 임시표뿐)</td></tr>
+    <tr><td>패킷 음이 크고 무작위로 들림</td><td>8 분음표당 1 음, 코드 아르페지오 순서, 부드러운 음색</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>6. 결론 및 향후 과제</h2>
+  <p>
+    본 프로젝트는 보이지 않는 네트워크 트래픽을 하나의 곡 안에서 들리고 보이는 형태로 바꾸었다. 원곡 음원 대신 악보와 분석으로 곡을 다시 쓰고, 그 모든 파트를 VCV Rack 의 모듈로 연주하도록 구성하였다.
+    프로토콜을 파트에, 트래픽 양을 연주의 밀도와 세기에 대응시키고 모든 파트가 같은 48 마디 악보를 공유하게 하여, 트래픽이 무작위로 변해도 음악은 깨지지 않으면서 사용자의 활동(영상 시청, 웹 검색, 장치 탐색)에 따라 곡의 편성이 눈에 띄게 달라졌다.
+    화면 역시 앨범 커버의 구도를 유지한 채 패킷 하나하나가 커버의 꽃·잎·기둥·하늘에서 피고 지도록 하여, 데이터와 작품의 원본 이미지를 연결하였다.
+  </p>
+  <h3>향후 과제</h3>
+  <ul>
+    <li><b>곡 구성</b>: 지금은 악보 전체를 정해진 순서로 반복한다. 트래픽 변화에 따라 Theme 반복 횟수나 Outro 진입을 바꾸면 곡의 흐름이 더 풍부해질 것이다.</li>
+    <li><b>프로토콜 판별</b>: 포트 기반 분류는 비표준 포트를 쓰는 서비스를 놓친다. SNI 나 ALPN 같은 TLS 핸드셰이크 정보를 활용하면 서비스 단위(영상, 메신저 등)로 더 세분화할 수 있다.</li>
+    <li><b>다중 곡 지원</b>: 분석 과정과 악보 형식은 곡에 독립적이므로, 다른 곡과 커버 이미지로 바꾸어 같은 시스템을 적용할 수 있다.</li>
+    <li><b>VCV Rack 음색</b>: 현재 패치는 기본 모듈과 리버브로 구성하였다. 샘플 기반 모듈이나 물리 모델링 모듈을 쓰면 피아노와 현 음색이 더 실제 악기에 가까워질 것이다.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>참고 문헌</h2>
+  <ol>
+    <li>Lord Kael, "Sweetly" (음원). https://www.youtube.com/watch?v=jVOnPgW34TI</li>
+    <li>Lord Kael, "Sweetly" 피아노 악보, MuseScore (구매본, 분석에만 사용)</li>
+    <li>J. Dattorro, "Effect Design, Part 1: Reverberator and Other Filters," <i>J. Audio Eng. Soc.</i>, vol. 45, no. 9, 1997.</li>
+    <li>B. McFee et al., "librosa: Audio and Music Signal Analysis in Python," <i>Proc. SciPy</i>, 2015.</li>
+    <li>P. Virtanen et al., "SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python," <i>Nature Methods</i>, vol. 17, 2020.</li>
+    <li>Npcap Reference Guide, Nmap Project. https://npcap.com/guide/</li>
+    <li>TouchDesigner Documentation, Derivative. https://docs.derivative.ca/</li>
+    <li>VCV Rack Manual, VCV. https://vcvrack.com/manual/</li>
+    <li>trowaSoft cvOSCcv (VCV Rack 플러그인, v2.0.8). https://github.com/j4s0n-c/trowaSoft-VCV</li>
+    <li>Valley Audio, Plateau (VCV Rack 플러그인, v2.0.0, GPL-3.0). https://github.com/ValleyAudio/ValleyRackFree</li>
+  </ol>
+
+  <section class="flow">
+    <h2>부록 A. 실행 방법</h2>
+    <h3>A.1 TouchDesigner 로 시연</h3>
+    <ol>
+      <li>Npcap 을 설치한다 (없으면 시뮬레이션 트래픽으로 동작).</li>
+      <li>먼저 A.2 대로 VCV Rack 을 연다. 소리는 VCV Rack 에서 난다.</li>
+      <li><code>output</code> 폴더를 그대로 두고 <code>netorch.toe</code> 를 연다. 캡처와 연주가 시작되고 전체 화면(Perform 모드)으로 바뀐다. <code>Esc</code> 로 편집 화면으로 나간다.</li>
+      <li>설정은 <code>/project1/settings</code> 표에서 바꾼다: <code>simulate</code>(1 = 가상 트래픽), <code>audible</code>(1 = 엔진 내장 소리도 냄), <code>volume</code>, <code>midi</code>, <code>perform</code>, <code>source</code>(<code>osc</code> = exe 가 보내는 프레임 사용).</li>
+    </ol>
+    <h3>A.2 VCV Rack 연동</h3>
+    <ol>
+      <li><code>output</code> 폴더의 <code>vcv.bat</code> 을 실행한다. <code>vcv_plugins</code> 폴더의 OSC 수신 플러그인을 VCV Rack 에 넣고, 패치의 오디오 출력을 이 PC 의 기본 스피커로 맞춘 뒤 <code>netorch.vcv</code> 를 연다. 설치나 관리자 권한은 필요 없다.</li>
+      <li>처음 들을 때는 PC 볼륨을 낮게 두고 시작한다. 소리가 나지 않으면 패치 맨 아래의 <b>AUDIO</b> 모듈 화면을 클릭하여 드라이버를 <b>WASAPI</b>(안 되면 DirectSound)로 고르고, 다시 클릭하여 출력할 스피커·이어폰을 고른다.</li>
+      <li><code>netorch.toe</code> 또는 <code>netorch.exe</code> 를 실행하면 음표가 OSC(127.0.0.1:7001)로 전달되어 VCV Rack 이 연주한다.</li>
+    </ol>
+    <h3>A.3 콘솔 프로그램</h3>
+    <pre>netorch.exe                  실제 캡처 → VCV Rack 연주, OSC 127.0.0.1:7000 프레임 전송
+netorch.exe --simulate       가상 트래픽
+netorch.exe --hear           엔진 내장 소리도 함께 냄
+netorch.exe --midi none      VCV Rack 연결 끔
+netorch.exe --list           캡처 장치 목록
+netorch.exe --rack x.vcv     VCV 패치만 생성</pre>
+    <p class="note">exe 와 .toe 를 동시에 실행하면 음표가 두 번 전달된다. exe 를 쓸 때는 settings 의 <code>source</code> 를 <code>osc</code> 로 바꾼다.</p>
+  </section>
+
+  <section class="flow">
+    <h2>부록 B. 패킷 캡처 엔진 소스 구성</h2>
+    <table>
+      <tr><th style="width:28%">경로</th><th>내용</th></tr>
+      <tr><td><code>src/core</code></td><td>로그, 시계·난수, 층/프로토콜 정의</td></tr>
+      <tr><td><code>src/capture</code></td><td>Npcap 동적 로드, 패킷 분류(16 종), 시뮬레이터, 잠금 큐</td></tr>
+      <tr><td><code>src/music</code></td><td>악보 파서(48 칸 피아노 악보·드럼 패턴), 편곡기</td></tr>
+      <tr><td><code>src/synth</code></td><td>내장 신스(기본 꺼짐), WinMM 오디오 시계</td></tr>
+      <tr><td><code>src/analysis</code></td><td>원곡 분석(<code>parts.py</code>), 커버 점 추출(<code>points.py</code>)</td></tr>
+      <tr><td><code>src/bridge</code></td><td>VCV Rack·TouchDesigner 로의 OSC 송신, VCV 패치 생성</td></tr>
+      <tr><td><code>src/touch</code></td><td>TouchDesigner 연동 스크립트와 <code>.toe</code> 생성</td></tr>
+      <tr><td><code>src/engine</code></td><td>지휘자 스레드, 시퀀서, DLL API (<code>netorch.def</code>)</td></tr>
+      <tr><td><code>src/app</code></td><td>시연용 콘솔 프로그램</td></tr>
+      <tr><td><code>src/build.bat</code></td><td>MSVC 로 DLL·EXE 빌드</td></tr>
+    </table>
+  </section>
+</section>
+
+</body>
+</html>
