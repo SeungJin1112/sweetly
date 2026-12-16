@@ -7,7 +7,10 @@
 enum
 {
     PIANO_FLOOR  = 0x37,
+    BASS_CEILING = 0x2D,
+    BASS_SHORTEST = 0x08,
     LEAD_FLOOR   = 0x48,
+    TREBLE_FLOOR = 0x4A,
     NOTE_CEILING = 0x5E
 };
 
@@ -135,7 +138,6 @@ static void Piano(ARRANGE_CONTEXT* context, float level)
 {
     int notes[SCORE_PILE];
     int lengths[SCORE_PILE];
-    int second;
 
     const int density = ArrangerDensity(level);
     if (density == 0x00)
@@ -147,15 +149,12 @@ static void Piano(ARRANGE_CONTEXT* context, float level)
     if (count == 0x00)
         return;
 
-    const int   high     = Top(notes, count, &second);
     const float velocity = (0.30f + 0.55f * level) * ((context->tick % (SCORE_TICKS / 0x04) == 0x00) ? 1.0f : 0.8f);
     int         played   = 0x00;
 
     for (int i = 0x00; i < count; i++)
     {
-        if (notes[i] < PIANO_FLOOR)
-            continue;
-        if (density >= 0x02 && notes[i] == high && high >= LEAD_FLOOR && count > 0x01)
+        if (notes[i] < PIANO_FLOOR || notes[i] >= TREBLE_FLOOR)
             continue;
         if (density == 0x01 && played >= 0x03)
             break;
@@ -179,26 +178,18 @@ static void Line(ARRANGE_CONTEXT* context, float level)
 
     const int count = ScorePile(context->score, context->bar, context->tick, notes, lengths);
     const int high  = Top(notes, count, &second);
-    if (high < LEAD_FLOOR)
+    if (high < TREBLE_FLOOR)
         return;
 
-    int length = 0x00;
+    const float velocity = 0.35f + 0.55f * level;
+
     for (int i = 0x00; i < count; i++)
     {
-        if (notes[i] == high && lengths[i] > length)
-            length = lengths[i];
+        if (notes[i] < TREBLE_FLOOR)
+            continue;
+
+        Emit(context, SECTION_LEAD, notes[i], velocity * ((notes[i] == high) ? 1.0f : 0.75f), lengths[i]);
     }
-
-    const float velocity = 0.35f + 0.55f * level;
-    int         note     = high;
-
-    while (note > NOTE_CEILING)
-        note -= 0x0C;
-
-    Emit(context, SECTION_LEAD, note, velocity, length);
-
-    if (density >= 0x02)
-        Emit(context, SECTION_LEAD, note - 0x0C, velocity * 0.7f, length);
 }
 
 static void Ground(ARRANGE_CONTEXT* context, float level)
@@ -214,19 +205,34 @@ static void Ground(ARRANGE_CONTEXT* context, float level)
 
     const int   count    = ScorePile(context->score, context->bar, context->tick, notes, lengths);
     const float velocity = 0.45f + 0.5f * level;
-    int         played   = 0x00;
+    int         lowest   = -0x01;
+
+    for (int i = 0x00; i < count; i++)
+    {
+        if (notes[i] < PIANO_FLOOR && (lowest < 0x00 || notes[i] < notes[lowest]))
+            lowest = i;
+    }
+
+    if (lowest < 0x00)
+        return;
 
     for (int i = 0x00; i < count; i++)
     {
         if (notes[i] >= PIANO_FLOOR)
             continue;
 
-        const int length = lengths[i];
+        Emit(context, SECTION_CHORDS, notes[i], velocity * ((i == lowest) ? 0.75f : 0.6f), lengths[i]);
 
-        Emit(context, SECTION_BASS, notes[i], velocity * ((played == 0x00) ? 1.0f : 0.7f), length);
-        played++;
+        // eighth and triplet-eighth runs (the left-hand arpeggio) stay on the piano, not the 808
+        if (i != lowest || lengths[i] < BASS_SHORTEST)
+            continue;
+
+        int sub = notes[i];
+        while (sub > BASS_CEILING)
+            sub -= 0x0C;
+
+        Emit(context, SECTION_BASS, sub, velocity, lengths[i]);
     }
-
 }
 
 static void Bell(ARRANGE_CONTEXT* context, float level)

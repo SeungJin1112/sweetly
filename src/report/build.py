@@ -1,6 +1,7 @@
 import math
 import os
 import subprocess
+import sys
 import tempfile
 
 #----------------------------------------------------------------------
@@ -33,7 +34,10 @@ def curves():
 
 #----------------------------------------------------------------------
 def main():
-    with open(os.path.join(HERE, 'report.html'), encoding='utf-8') as file:
+    # build.py [source.html [output.pdf]]  e.g. build.py report_v2.html 문서v2.pdf
+    source = sys.argv[1] if len(sys.argv) > 1 else 'report.html'
+    output = os.path.join(os.path.dirname(OUTPUT), sys.argv[2]) if len(sys.argv) > 2 else OUTPUT
+    with open(os.path.join(HERE, source), encoding='utf-8') as file:
         html = file.read().replace('<!--GATE-->', curves())
     page = os.path.join(HERE, '_print.html')
     with open(page, 'w', encoding='utf-8', newline='\n') as file:
@@ -41,10 +45,10 @@ def main():
     try:
         with tempfile.TemporaryDirectory() as profile:
             subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--user-data-dir=' + profile,
-                            '--print-to-pdf=' + OUTPUT, 'file:///' + page.replace('\\', '/')], check=True, timeout=120)
+                            '--print-to-pdf=' + output, 'file:///' + page.replace('\\', '/')], check=True, timeout=120)
     finally:
         os.remove(page)
-    print('pdf ok' if os.path.exists(OUTPUT) else 'pdf missing')
+    print('pdf ok: ' + output if os.path.exists(output) else 'pdf missing')
 
 #----------------------------------------------------------------------
 if __name__ == '__main__':
